@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Chạm 1 lần để chọn URL</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; padding:20px; text-align:center; }
+  .url-box {
+    display:inline-block;
+    padding:18px 20px;
+    background:#f2f2f2;
+    border-radius:12px;
+    font-size:18px;
+    user-select:text;
+    -webkit-user-select:text;
+    cursor:text;
+    max-width:90%;
+    word-break:break-word;
+  }
+  .hint { margin-top:14px; color:#555; font-size:15px; }
+  .btn { margin-top:18px; padding:12px 18px; background:#000; color:#fff; border-radius:10px; border:none; font-size:16px; }
+</style>
+</head>
+<body>
+  <h2>Chạm 1 lần để chọn URL</h2>
+
+  <div id="url" class="url-box" tabindex="0">
+    https://beacons.ai/tuimufeedback
+  </div>
+
+  <div class="hint">Chạm hoặc nhấn giữ một lần → sẽ tự động bôi đen toàn bộ URL và (nếu iOS/thiết bị nhận dạng) sẽ hiện menu "Mở liên kết".</div>
+
+  <button class="btn" id="openBtn" style="display:none">Mở liên kết</button>
+
+<script>
+(function(){
+  const urlEl = document.getElementById('url');
+  const openBtn = document.getElementById('openBtn');
+  const urlText = urlEl.textContent.trim();
+
+  function selectText(elem) {
+    // Create a range selecting the contents
+    const range = document.createRange();
+    range.selectNodeContents(elem);
+    const sel = window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(range);
+
+    // Try focusing the element so iOS shows selection handles reliably
+    try { elem.focus(); } catch(e) {}
+  }
+
+  // Run selection inside a user gesture (touchstart / mousedown / click)
+  function onUserTap(e) {
+    // prevent some in-app-handlers; but allow default so selection UI appears
+    // e.preventDefault();
+
+    selectText(urlEl);
+
+    // If desired, show a visible button as fallback in case in-app browser blocks system menu
+    // Show a fallback "Open" button for user to tap
+    openBtn.style.display = 'inline-block';
+    openBtn.onclick = function() {
+      // Open in same window (in-app browsers will keep inside app); user can use menu if available
+      window.location.href = urlText;
+    };
+  }
+
+  // Attach multiple event types: touchstart (mobile), mousedown (desktop), click (fallback)
+  urlEl.addEventListener('touchstart', onUserTap, {passive:true});
+  urlEl.addEventListener('mousedown', onUserTap);
+  urlEl.addEventListener('click', onUserTap);
+
+  // Accessibility: allow keyboard users to select via Enter/Space
+  urlEl.addEventListener('keydown', function(e){
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      selectText(urlEl);
+    }
+  });
+})();
+</script>
+</body>
+</html>
